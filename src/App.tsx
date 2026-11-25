@@ -1,4 +1,7 @@
+
 import { useEffect, useState } from "react";
+
+import CropSummary from "./pages/admin/CropSummary";
 
 import Login from "./pages/Login";
 
@@ -27,10 +30,18 @@ import CreateRegion from "./pages/admin/CreateRegion";
 import CreateField from "./pages/admin/CreateField";
 import RegionManagement from "./pages/admin/RegionManagement";
 import UploadCropDetails from "./pages/admin/UploadCropDetails";
+import FileManagement from "./pages/admin/FileManagement";
+
+// MUI
+import { Box, Typography } from "@mui/material";
+
+interface AppUser {
+  role: string;
+  [key: string]: unknown;
+}
 
 export default function App() {
-  const [user, setUser] = useState<any>(null);
-
+  const [user, setUser] = useState<AppUser | null>(null);
   const [page, setPage] = useState<string>("");
 
   // ============================================================
@@ -38,21 +49,16 @@ export default function App() {
   // ============================================================
 
   useEffect(() => {
-    const stored =
-      localStorage.getItem("user");
+    const stored = localStorage.getItem("user");
 
     if (!stored) {
       return;
     }
 
     try {
-      setUser(
-        JSON.parse(stored)
-      );
+      setUser(JSON.parse(stored) as AppUser);
     } catch {
-      localStorage.removeItem(
-        "user"
-      );
+      localStorage.removeItem("user");
     }
   }, []);
 
@@ -65,16 +71,10 @@ export default function App() {
       return;
     }
 
-    if (
-      user.role === "admin"
-    ) {
-      setPage(
-        "admin-dashboard"
-      );
+    if (user.role === "admin") {
+      setPage("admin-dashboard");
     } else {
-      setPage(
-        "dashboard"
-      );
+      setPage("dashboard");
     }
   }, [user]);
 
@@ -84,9 +84,7 @@ export default function App() {
 
   const handleLogout = () => {
     localStorage.clear();
-
     setUser(null);
-
     setPage("");
   };
 
@@ -95,47 +93,29 @@ export default function App() {
   // ============================================================
 
   const handleGoToCropDetails = (
-    regionId:
-      | string
-      | number,
-
+    regionId: string | number,
     regionName: string
   ) => {
     localStorage.setItem(
       "pendingCropRegion",
-
       JSON.stringify({
-        regionId:
-          String(regionId),
-
-        regionName
+        regionId: String(regionId),
+        regionName,
       })
     );
 
-    setPage(
-      "region-upload-crop-details"
-    );
+    setPage("region-upload-crop-details");
   };
 
   // ============================================================
   // CROP MAPPING COMPLETE
   // ============================================================
 
-  const handleCropMappingComplete = (
-    regionName: string
-  ) => {
-    localStorage.setItem(
-      "lastCompletedRegionName",
-      regionName
-    );
+  const handleCropMappingComplete = (regionName: string) => {
+    localStorage.setItem("lastCompletedRegionName", regionName);
+    localStorage.removeItem("pendingCropRegion");
 
-    localStorage.removeItem(
-      "pendingCropRegion"
-    );
-
-    setPage(
-      "region-management"
-    );
+    setPage("region-management");
   };
 
   // ============================================================
@@ -143,11 +123,7 @@ export default function App() {
   // ============================================================
 
   if (!user) {
-    return (
-      <Login
-        setUser={setUser}
-      />
-    );
+    return <Login setUser={setUser} />;
   }
 
   if (!page) {
@@ -158,88 +134,86 @@ export default function App() {
   // ADMIN
   // ============================================================
 
-  if (
-    user.role === "admin"
-  ) {
+  if (user.role === "admin") {
     return (
-      <AdminLayout
-        setPage={setPage}
-        logout={handleLogout}
-      >
-
+      <AdminLayout setPage={setPage} logout={handleLogout}>
         {/* DASHBOARD */}
 
-        {page ===
-          "admin-dashboard" && (
-          <AdminDashboard />
-        )}
+        {page === "admin-dashboard" && <AdminDashboard />}
 
         {/* ORGANIZATION */}
 
-        {page ===
-          "org-create" && (
-          <CreateOrganization />
-        )}
+        {page === "org-create" && <CreateOrganization />}
 
-        {page ===
-          "org-deactivate" && (
-          <DeactivateOrganization />
-        )}
+        {page === "org-deactivate" && <DeactivateOrganization />}
 
         {/* USER MANAGEMENT */}
 
-        {page ===
-          "user-create" && (
-          <CreateUser />
-        )}
+        {page === "user-create" && <CreateUser />}
 
-        {page ===
-          "user-deactivate" && (
-          <DeactivateUser />
-        )}
+        {page === "user-deactivate" && <DeactivateUser />}
 
         {/* CREATE REGION */}
 
-        {page ===
-  "region-create" && (
-  <CreateRegion />
-)}
+        {page === "region-create" && <CreateRegion />}
+
         {/* CREATE FIELD */}
 
-        {page ===
-          "field-create" && (
-          <CreateField
-            onGoToCropDetails={
-              handleGoToCropDetails
-            }
-          />
+        {page === "field-create" && (
+          <CreateField onGoToCropDetails={handleGoToCropDetails} />
         )}
 
         {/* VIEW REGIONS */}
 
-        {page ===
-          "region-management" && (
-          <RegionManagement />
-        )}
+        {page === "region-management" && <RegionManagement />}
 
         {/* UPLOAD CROP DETAILS */}
 
-        {page ===
-          "region-upload-crop-details" && (
-          <UploadCropDetails
-            onComplete={
-              handleCropMappingComplete
-            }
-          />
+        {page === "region-upload-crop-details" && (
+          <UploadCropDetails onComplete={handleCropMappingComplete} />
         )}
 
         {/* DISABLE MONITORING */}
 
-        {page ===
-          "region-disable-monitoring" && (
-          <DisableMonitoring />
+        {page === "region-disable-monitoring" && <DisableMonitoring />}
+
+        {/* FILE MANAGEMENT */}
+
+        {page === "crop-files" && (
+          <FileManagement key="crop" category="crop" />
         )}
 
+        {page === "soil-files" && (
+          <FileManagement key="soil" category="soil" />
+        )}
+
+        {/* CROP SUMMARY - CROP HEALTH */}
+
+        {page === "crop-summary-crop-health" && (
+          <Box sx={{ p: 3 }}>
+            <Typography variant="h5" fontWeight={700} mb={1}>
+              Crop Health Summary
+            </Typography>
+
+            <Typography color="text.secondary">
+              Cluster-level crop health summary will be displayed here.
+            </Typography>
+          </Box>
+        )}
+
+        {/* CROP SUMMARY */}
+
+{page === "crop-summary-dashboard" && (
+  <CropSummary view="dashboard" />
+)}
+
+{page === "crop-summary-crop-health" && (
+  <CropSummary view="crop" />
+)}
+
+{page === "crop-summary-soil-health" && (
+  <CropSummary view="soil" />
+)}
       </AdminLayout>
     );
   }
@@ -254,38 +228,18 @@ export default function App() {
       logout={handleLogout}
       user={user}
     >
+      {page === "dashboard" && <Dashboard />}
 
-      {page ===
-        "dashboard" && (
-        <Dashboard />
-      )}
+      {page === "soil" && <SoilHealth />}
 
-      {page ===
-        "soil" && (
-        <SoilHealth />
-      )}
+      {page === "crop" && <CropHealth />}
 
-      {page ===
-        "crop" && (
-        <CropHealth />
-      )}
+      {page === "rec" && <Recommendations />}
 
-      {page ===
-        "rec" && (
-        <Recommendations />
-      )}
-
-      {page ===
-        "rec-input" &&
-        [
-          "scientist",
-          "admin"
-        ].includes(
-          user.role
-        ) && (
+      {page === "rec-input" &&
+        ["scientist", "admin"].includes(user.role) && (
           <AddRecommendation />
         )}
-
     </Layout>
   );
 }
